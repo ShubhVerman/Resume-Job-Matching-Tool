@@ -1,0 +1,17 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Secrets — never commit these
+.env
+.streamlit/secrets.toml
+
+# Mac
+.DS_Store
+
+# Data & models (too big for Git)
+*.csv
+*.pkl
+*.safetensors
+logs/
