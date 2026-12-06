@@ -3,9 +3,10 @@ from nltk.corpus import stopwords
 
 STOPWORDS = set(stopwords.words("english"))
 
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, Form, UploadFile
 from backend.schemas import MatchRequest, MatchResponse 
 from backend.files import validate_file 
+from backend.parser import extract_text
 
 app = FastAPI(title="Resume-Job Matching API", version="0.1.0")
 
@@ -34,10 +35,9 @@ def about():
 def hello(name: str):
     return {"greeting": f"Hello, {name}!"}
 
-@app.post("/match", response_model=MatchResponse)
-def match(request: MatchRequest):
-    resume_words = tokenize(request.resume_text)   
-    jd_words = tokenize(request.job_description)  
+def compute_match(resume_text: str, jd_text: str) -> MatchResponse:
+    resume_words = tokenize(resume_text)
+    jd_words = tokenize(jd_text)
 
     matched = resume_words & jd_words
     missing = jd_words - resume_words
@@ -50,12 +50,28 @@ def match(request: MatchRequest):
         missing_words=sorted(missing),
     )
 
-@app.post("/upload-test")
-async def upload_test(resume: UploadFile = File(...)):
+
+@app.post("/match", response_model=MatchResponse)
+def match(request: MatchRequest):
+    return compute_match(request.resume_text, request.job_description)
+
+@app.post("/match-file", response_model=MatchResponse)
+async def match_file(
+    resume: UploadFile = File(...),
+    job_description: str = Form(..., min_length=20),
+):
     data = await resume.read()
     file_type = validate_file(data)
+    resume_text = extract_text(data, file_type)
+    return compute_match(resume_text, job_description)
+
+@app.post("/extract-text")
+async def extract_text_preview(resume: UploadFile = File(...)):
+    data = await resume.read()
+    file_type = validate_file(data)
+    text = extract_text(data, file_type)
     return {
-        "filename": resume.filename,
-        "detected_type": file_type,
-        "size_kb": round(len(data) / 1024, 1),
+        "file_type": file_type,
+        "characters": len(text),
+        "preview": text[:300],
     }
