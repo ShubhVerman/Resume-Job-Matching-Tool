@@ -1,0 +1,45 @@
+Working student Data Science. You will clean data, build dashboards and support our team with Python, SQL and pandas. Experience with machine learning is a plus. Required: enrolled student, good English skills.
+Junior Data Analyst. Analyse sales data, create reports in Excel and Power BI, and work with stakeholders across the business. Required skills: SQL, Excel, strong communication. Experience with Python is a plus.
+Machine Learning Engineer. Design, train and deploy machine learning models in production. Required: Python, PyTorch or TensorFlow, Docker, experience with cloud platforms such as AWS. Work in an agile team.
+Working student Software Development. Support our team in developing web applications with Java and Spring Boot. Experience with Git and REST APIs is required. Flexible working hours, 20 hours per week.
+Backend Developer. Build scalable backend services with Python and FastAPI or Django. Required: PostgreSQL, Docker, REST API design, experience with CI/CD pipelines. You will work closely with the frontend team.
+Frontend Developer. Develop modern user interfaces with React and TypeScript. Experience with HTML, CSS and REST APIs required. Work in a cross-functional team using agile methods.
+DevOps Engineer. Automate infrastructure with Terraform, manage Kubernetes clusters and maintain CI/CD pipelines. Required: Linux, Docker, AWS or Azure, scripting in Bash or Python. On-call experience is a plus.
+IT Security Analyst. Monitor systems for security incidents, perform vulnerability assessments and support penetration testing. Required: networking knowledge, Linux, SIEM tools, experience in IT security. Certifications such as CompTIA Security+ are a plus.
+Working student IT Security. Support our security team with risk analysis, security audits and documentation of ISMS processes according to ISO 27001. Required: studies in computer science or a related field, interest in IT security.
+NLP Engineer. Build natural language processing pipelines for text classification, named entity recognition and semantic search. Required: Python, spaCy or Hugging Face transformers, experience with large language models. Work in a research-driven team.
+Computer Vision Engineer. Develop deep learning models for image recognition and object detection. Required: Python, PyTorch, OpenCV, experience with convolutional neural networks. Knowledge of model deployment on edge devices is a plus.
+Data Engineer. Build and maintain data pipelines and ETL processes with Apache Spark and Airflow. Required: Python, SQL, experience with data warehouses such as Snowflake or BigQuery. Work with data scientists and analysts.
+Business Intelligence Developer. Create dashboards and data models in Tableau and Power BI. Required: SQL, data modelling, experience with stakeholders. Good German and English skills required.
+Working student Marketing. Support our marketing team with social media campaigns, content creation and market research. Required: enrolled student, creativity, good communication skills in German and English.
+Sales Manager. Acquire new customers, manage key accounts and achieve sales targets. Required: experience in B2B sales, strong negotiation skills, team player, driving licence.
+HR Generalist. Support recruiting, onboarding and employee relations. Required: degree in human resources or business administration, experience with HR software, excellent communication skills. Work in a friendly team.
+Customer Support Specialist. Answer customer requests by phone and email, solve problems and document cases in our CRM system. Required: customer orientation, good German and English skills, team spirit.
+Accountant. Prepare monthly and annual financial statements, manage accounts payable and receivable. Required: degree in accounting or finance, experience with SAP, attention to detail.
+Project Manager IT. Plan and coordinate IT projects, manage budgets and timelines, and report to stakeholders. Required: experience in project management, Scrum or PRINCE2 certification, strong communication skills.
+Product Manager. Define product roadmaps, gather requirements from customers and work with engineering and design teams. Required: experience in product management, analytical skills, excellent communication.
+UX Designer. Design user-centred interfaces, conduct user research and create prototypes in Figma. Required: portfolio of design work, experience with usability testing, team player.
+Mechanical Engineer. Design mechanical components with CAD software such as SolidWorks, run simulations and support production. Required: degree in mechanical engineering, experience in product development.
+Electrical Engineer. Develop electronic circuits and embedded systems. Required: degree in electrical engineering, experience with C and microcontrollers, knowledge of PCB design.
+Embedded Software Developer. Write firmware in C and C++ for automotive control units. Required: experience with embedded Linux, RTOS, debugging tools. Knowledge of AUTOSAR is a plus.
+Cloud Architect. Design secure and scalable cloud architectures on AWS and Azure. Required: experience with infrastructure as code, Kubernetes, networking and security best practices.
+Database Administrator. Maintain and optimise PostgreSQL and Oracle databases, manage backups and performance tuning. Required: strong SQL skills, Linux, experience with high availability setups.
+Working student Data Engineering. Support our team in building data pipelines with Python and SQL. Experience with Airflow or dbt is a plus. Required: enrolled student in computer science or a related field.
+Research Assistant Machine Learning. Conduct research on deep learning methods, run experiments and publish results. Required: strong background in mathematics, Python, PyTorch, experience with scientific writing.
+Mobile Developer. Develop iOS and Android apps with Swift, Kotlin or Flutter. Required: experience with mobile app development, REST APIs and Git. Work in an agile team.
+QA Engineer. Write automated tests with Selenium and Pytest, test web applications and report bugs. Required: experience in software testing, Python or Java, understanding of CI/CD.
+Full Stack Developer. Build features end to end with Node.js, React and PostgreSQL. Required: JavaScript, TypeScript, Docker, experience with cloud deployment. Work in a small startup team.
+Data Scientist. Build predictive models, run A/B tests and communicate insights to stakeholders. Required: Python, SQL, statistics, scikit-learn, experience with machine learning in production.
+Working student Business Analytics. Analyse data, prepare reports and support decision making with Excel and SQL. Required: enrolled student in business informatics, economics or a related field.
+Logistics Coordinator. Plan and coordinate shipments, communicate with carriers and optimise delivery routes. Required: experience in logistics, organisational skills, good German skills.
+Teacher Mathematics. Teach mathematics to secondary school students, prepare lessons and assess student performance. Required: teaching qualification, patience, communication skills.
+Nurse. Provide patient care in our hospital, administer medication and work in shifts. Required: nursing qualification, empathy, team spirit.
+Chef. Prepare dishes in our restaurant kitchen, plan menus and manage food stock. Required: culinary training, experience in professional kitchens, creativity.
+Graphic Designer. Create visual content for print and digital media with Adobe Photoshop, Illustrator and InDesign. Required: portfolio, creativity, attention to detail.
+Legal Counsel. Advise the company on contract law, review agreements and support compliance. Required: law degree, experience in corporate law, excellent German.
+Working student Software Engineering. Develop internal tools with Python and Django, write tests and improve documentation. Required: enrolled student, knowledge of Git, interest in clean code.
+Site Reliability Engineer. Ensure reliability of production systems, build monitoring with Prometheus and Grafana, and automate incident response. Required: Linux, Kubernetes, Python or Go, experience with on-call.
+AI Engineer. Build applications with large language models, retrieval augmented generation and vector databases. Required: Python, LangChain or similar frameworks, experience with API integration and Docker.
+Penetration Tester. Perform security assessments of web applications and networks, write reports and recommend fixes. Required: experience with Burp Suite, Kali Linux, OWASP Top 10, certifications such as OSCP are a plus.
+Statistician. Design studies, analyse survey data and build statistical models in R. Required: degree in statistics, experience with R or SAS, clear reporting skills.
+Technical Writer. Write user guides and API documentation for software products. Required: excellent English writing skills, understanding of software development, experience with Markdown and Git.

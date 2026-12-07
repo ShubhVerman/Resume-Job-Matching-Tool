@@ -5,3 +5,5 @@ nltk
 python-multipart
 pdfplumber
 python-docx
+spacy
+scikit-learn

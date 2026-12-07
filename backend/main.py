@@ -1,19 +1,50 @@
 import re
+import spacy
 from nltk.corpus import stopwords
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from pathlib import Path
 
 STOPWORDS = set(stopwords.words("english"))
 
+nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
+WORD_PATTERN = re.compile(r"[a-z0-9][a-z0-9+#.]*")
+
 from fastapi import FastAPI, File, Form, UploadFile
-from backend.schemas import MatchRequest, MatchResponse 
+from backend.schemas import MatchRequest, MatchResponse, TextRequest
 from backend.files import validate_file 
 from backend.parser import extract_text
 
 app = FastAPI(title="Resume-Job Matching API", version="0.1.0")
 
-def tokenize(text: str) -> set[str]:
-    words = re.findall(r"[a-z0-9+#]+", text.lower())
-    return set(words) - STOPWORDS
+def tokenize_list(text: str) -> list[str]:
+    words = []
+    for token in nlp(text):
+        if token.text == "IT":
+            words.append("it")
+            continue
 
+        lemma = token.lemma_.lower()
+        if lemma in STOPWORDS or not WORD_PATTERN.fullmatch(lemma):
+            continue
+
+        words.append(lemma)
+    return words
+
+
+def tokenize(text: str) -> set[str]:
+    return set(tokenize_list(text))
+
+DATA_DIR = Path(__file__).parent.parent / "data"
+
+
+def load_corpus(path: Path) -> list[str]:
+    with open(path, encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+
+JOB_CORPUS = load_corpus(DATA_DIR / "job_corpus.txt")
+CORPUS_TOKENS = [tokenize_list(jd) for jd in JOB_CORPUS]
 
 @app.get ( "/")
 def root ():
@@ -46,9 +77,16 @@ def compute_match(resume_text: str, jd_text: str) -> MatchResponse:
 
     return MatchResponse(
         match_score=round(score, 3),
+        tfidf_score=round(tfidf_score(resume_text, jd_text), 3),
         matched_words=sorted(matched),
         missing_words=sorted(missing),
     )
+
+def tfidf_score(resume_text: str, jd_text: str) -> float:
+    docs = CORPUS_TOKENS + [tokenize_list(resume_text), tokenize_list(jd_text)]
+    vectorizer = TfidfVectorizer(analyzer=lambda tokens: tokens)
+    vectors = vectorizer.fit_transform(docs)
+    return float(cosine_similarity(vectors[-2], vectors[-1])[0][0])
 
 
 @app.post("/match", response_model=MatchResponse)
@@ -75,3 +113,7 @@ async def extract_text_preview(resume: UploadFile = File(...)):
         "characters": len(text),
         "preview": text[:300],
     }
+
+@app.post("/lemmas")
+def lemmas(request: TextRequest):
+    return {"words": sorted(tokenize(request.text))}
