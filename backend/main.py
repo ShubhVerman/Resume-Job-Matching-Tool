@@ -4,11 +4,14 @@ from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from pathlib import Path
+from sentence_transformers import SentenceTransformer
 
 STOPWORDS = set(stopwords.words("english"))
 
 nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
 WORD_PATTERN = re.compile(r"[a-z0-9][a-z0-9+#.]*")
+
+EMBEDDER = SentenceTransformer("all-MiniLM-L6-v2")
 
 from fastapi import FastAPI, File, Form, UploadFile
 from backend.schemas import MatchRequest, MatchResponse, TextRequest
@@ -78,6 +81,7 @@ def compute_match(resume_text: str, jd_text: str) -> MatchResponse:
     return MatchResponse(
         match_score=round(score, 3),
         tfidf_score=round(tfidf_score(resume_text, jd_text), 3),
+        embedding_score=round(embedding_score(resume_text, jd_text), 3),
         matched_words=sorted(matched),
         missing_words=sorted(missing),
     )
@@ -87,6 +91,10 @@ def tfidf_score(resume_text: str, jd_text: str) -> float:
     vectorizer = TfidfVectorizer(analyzer=lambda tokens: tokens)
     vectors = vectorizer.fit_transform(docs)
     return float(cosine_similarity(vectors[-2], vectors[-1])[0][0])
+
+def embedding_score(resume_text: str, jd_text: str) -> float:
+    vectors = EMBEDDER.encode([resume_text, jd_text])
+    return float(cosine_similarity([vectors[0]], [vectors[1]])[0][0])
 
 
 @app.post("/match", response_model=MatchResponse)

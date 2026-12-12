@@ -7,3 +7,4 @@ pdfplumber
 python-docx
 spacy
 scikit-learn
+sentence-transformers
