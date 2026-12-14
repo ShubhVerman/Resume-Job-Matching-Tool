@@ -4,19 +4,17 @@ from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from pathlib import Path
-from sentence_transformers import SentenceTransformer
 
 STOPWORDS = set(stopwords.words("english"))
 
 nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
 WORD_PATTERN = re.compile(r"[a-z0-9][a-z0-9+#.]*")
 
-EMBEDDER = SentenceTransformer("all-MiniLM-L6-v2")
-
 from fastapi import FastAPI, File, Form, UploadFile
 from backend.schemas import MatchRequest, MatchResponse, TextRequest
 from backend.files import validate_file 
 from backend.parser import extract_text
+from backend.embedder import EMBEDDER  
 
 app = FastAPI(title="Resume-Job Matching API", version="0.1.0")
 

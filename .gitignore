@@ -15,3 +15,4 @@ __pycache__/
 *.pkl
 *.safetensors
 logs/
+data/llm_cache.json

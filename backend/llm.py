@@ -1,5 +1,7 @@
 import os
-
+import hashlib
+import json
+from pathlib import Path
 from dotenv import load_dotenv
 from groq import APIError, Groq
 from pydantic import BaseModel, ValidationError
@@ -8,9 +10,24 @@ from backend.schemas import JobRequirements, ResumeProfile
 
 load_dotenv()
 
-MODEL = "openai/gpt-oss-120b"
+MODEL = "openai/gpt-oss-20b"
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
+CACHE_FILE = Path(__file__).parent.parent / "data" / "llm_cache.json"
+
+
+def load_cache() -> dict:
+    if CACHE_FILE.exists():
+        return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+    return {}
+
+
+CACHE = load_cache()
+
+
+def cache_key(system_prompt: str, text: str) -> str:
+    raw = f"{MODEL}\n{system_prompt}\n{text}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 def ask_llm(prompt: str) -> str:
     response = client.chat.completions.create(
@@ -42,6 +59,10 @@ class LLMError(Exception):
 
 
 def extract_structured(system_prompt: str, text: str, schema: type[BaseModel]) -> BaseModel:
+    key = cache_key(system_prompt, text)
+    if key in CACHE:
+        return schema.model_validate(CACHE[key])
+
     last_error = None
     for attempt in range(2):
         try:
@@ -54,11 +75,13 @@ def extract_structured(system_prompt: str, text: str, schema: type[BaseModel]) -
                 temperature=0,
                 response_format={"type": "json_object"},
             )
-            return schema.model_validate_json(response.choices[0].message.content)
+            result = schema.model_validate_json(response.choices[0].message.content)
+            CACHE[key] = result.model_dump()
+            CACHE_FILE.write_text(json.dumps(CACHE, indent=2), encoding="utf-8")
+            return result
         except (APIError, ValidationError) as error:
             last_error = error
     raise LLMError(f"LLM extraction failed after 2 attempts: {last_error}")
-
 
 def extract_resume_profile(resume_text: str) -> ResumeProfile:
     return extract_structured(RESUME_PROMPT, resume_text, ResumeProfile)
