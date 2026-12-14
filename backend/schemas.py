@@ -1,5 +1,9 @@
-from pydantic import BaseModel, Field
+from typing import Literal
 
+from pydantic import BaseModel, Field, field_validator
+
+
+# API request/response models
 
 class MatchRequest(BaseModel):
     resume_text: str = Field(..., min_length=20)
@@ -13,5 +17,53 @@ class MatchResponse(BaseModel):
     matched_words: list[str]
     missing_words: list[str]
 
+
 class TextRequest(BaseModel):
     text: str = Field(..., min_length=1)
+
+
+# Cleaning helpers 
+
+def clean_list(items: list[str]) -> list[str]:
+    return sorted({item.strip().lower() for item in items if item.strip()})
+
+
+def clean_text(value: str | None) -> str | None:
+    return value.strip().lower() if value else None
+
+
+# LLM extraction models
+
+class ResumeProfile(BaseModel):
+    skills: list[str] = Field(default_factory=list)
+    years_experience: float | None = None
+    seniority: Literal["student", "junior", "mid", "senior", "unknown"] = "unknown"
+    current_role: str | None = None
+
+    @field_validator("skills")
+    @classmethod
+    def normalize_skills(cls, value: list[str]) -> list[str]:
+        return clean_list(value)
+
+    @field_validator("current_role")
+    @classmethod
+    def normalize_role(cls, value: str | None) -> str | None:
+        return clean_text(value)
+
+
+class JobRequirements(BaseModel):
+    required_skills: list[str] = Field(default_factory=list)
+    nice_to_have_skills: list[str] = Field(default_factory=list)
+    min_years_experience: float | None = None
+    seniority: Literal["student", "junior", "mid", "senior", "unknown"] = "unknown"
+    role: str | None = None
+
+    @field_validator("required_skills", "nice_to_have_skills")
+    @classmethod
+    def normalize_skills(cls, value: list[str]) -> list[str]:
+        return clean_list(value)
+
+    @field_validator("role")
+    @classmethod
+    def normalize_role(cls, value: str | None) -> str | None:
+        return clean_text(value)
