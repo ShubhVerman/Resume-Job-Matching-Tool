@@ -67,3 +67,15 @@ class JobRequirements(BaseModel):
     @classmethod
     def normalize_role(cls, value: str | None) -> str | None:
         return clean_text(value)
+    
+    # Analysis result
+
+class AnalysisResponse(BaseModel):
+    fit_score: float
+    matched_required: list[str]
+    missing_required: list[str]
+    matched_nice_to_have: list[str]
+    missing_nice_to_have: list[str]
+    feedback: list[str]
+    resume_profile: ResumeProfile
+    job_requirements: JobRequirements

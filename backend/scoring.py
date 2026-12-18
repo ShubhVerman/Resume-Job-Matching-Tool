@@ -1,21 +1,32 @@
-from backend.schemas import JobRequirements, ResumeProfile
 from sentence_transformers.util import cos_sim
 
 from backend.embedder import EMBEDDER
+from backend.schemas import AnalysisResponse, JobRequirements, ResumeProfile
 
 SENIORITY_LEVELS = {"student": 0, "junior": 1, "mid": 2, "senior": 3}
 SKILL_MATCH_THRESHOLD = 0.55
 
-def coverage(have: list[str], need: list[str]) -> float | None:
+
+def match_skills(have: list[str], need: list[str]) -> tuple[list[str], list[str]]:
+    if not need:
+        return [], []
+    if not have:
+        return [], list(need)
+    similarities = cos_sim(EMBEDDER.encode(need), EMBEDDER.encode(have))
+    matched, missing = [], []
+    for skill, row in zip(need, similarities):
+        if float(row.max()) >= SKILL_MATCH_THRESHOLD:
+            matched.append(skill)
+        else:
+            missing.append(skill)
+    return matched, missing
+
+
+def share(matched: list[str], need: list[str]) -> float | None:
     if not need:
         return None
-    if not have:
-        return 0.0
-    have_vectors = EMBEDDER.encode(have)
-    need_vectors = EMBEDDER.encode(need)
-    similarities = cos_sim(need_vectors, have_vectors)
-    covered = sum(1 for row in similarities if float(row.max()) >= SKILL_MATCH_THRESHOLD)
-    return covered / len(need)
+    return len(matched) / len(need)
+
 
 def seniority_penalty(resume_level: str, job_level: str) -> float:
     if resume_level not in SENIORITY_LEVELS or job_level not in SENIORITY_LEVELS:
@@ -34,9 +45,38 @@ def years_penalty(have: float | None, need: float | None) -> float:
     return min(0.3, 0.1 * (need - have))
 
 
-def fit_score(profile: ResumeProfile, job: JobRequirements) -> float:
-    required = coverage(profile.skills, job.required_skills)
-    nice = coverage(profile.skills, job.nice_to_have_skills)
+def build_feedback(missing_required: list[str], missing_nice: list[str],
+                   profile: ResumeProfile, job: JobRequirements) -> list[str]:
+    feedback = []
+
+    if missing_required:
+        feedback.append("Missing required skills: " + ", ".join(missing_required) + ".")
+    elif job.required_skills:
+        feedback.append("You cover all required skills.")
+
+    if missing_nice:
+        feedback.append("Nice-to-have skills you could add: " + ", ".join(missing_nice) + ".")
+
+    if seniority_penalty(profile.seniority, job.seniority) > 0:
+        if SENIORITY_LEVELS[profile.seniority] < SENIORITY_LEVELS[job.seniority]:
+            feedback.append(f"The role looks {job.seniority}-level, your profile looks {profile.seniority}-level.")
+        else:
+            feedback.append(f"You may be overqualified: the role is {job.seniority}-level, "
+                            f"your profile looks {profile.seniority}-level.")
+
+    if years_penalty(profile.years_experience, job.min_years_experience) > 0:
+        feedback.append(f"The job asks for at least {job.min_years_experience:g} years of experience; "
+                        f"your resume shows {profile.years_experience:g}.")
+
+    return feedback
+
+
+def analyze(profile: ResumeProfile, job: JobRequirements) -> AnalysisResponse:
+    matched_req, missing_req = match_skills(profile.skills, job.required_skills)
+    matched_nice, missing_nice = match_skills(profile.skills, job.nice_to_have_skills)
+
+    required = share(matched_req, job.required_skills)
+    nice = share(matched_nice, job.nice_to_have_skills)
 
     if required is None and nice is None:
         base = 0.5
@@ -52,4 +92,18 @@ def fit_score(profile: ResumeProfile, job: JobRequirements) -> float:
         - seniority_penalty(profile.seniority, job.seniority)
         - years_penalty(profile.years_experience, job.min_years_experience)
     )
-    return round(max(0.0, min(1.0, score)), 3)
+
+    return AnalysisResponse(
+        fit_score=round(max(0.0, min(1.0, score)), 3),
+        matched_required=matched_req,
+        missing_required=missing_req,
+        matched_nice_to_have=matched_nice,
+        missing_nice_to_have=missing_nice,
+        feedback=build_feedback(missing_req, missing_nice, profile, job),
+        resume_profile=profile,
+        job_requirements=job,
+    )
+
+
+def fit_score(profile: ResumeProfile, job: JobRequirements) -> float:
+    return analyze(profile, job).fit_score

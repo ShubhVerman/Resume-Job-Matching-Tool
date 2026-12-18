@@ -1,5 +1,6 @@
 import re
 import spacy
+import logging
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -10,12 +11,16 @@ STOPWORDS = set(stopwords.words("english"))
 nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
 WORD_PATTERN = re.compile(r"[a-z0-9][a-z0-9+#.]*")
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from backend.schemas import MatchRequest, MatchResponse, TextRequest
 from backend.files import validate_file 
 from backend.parser import extract_text
 from backend.embedder import EMBEDDER  
+from backend.llm import LLMError, extract_job_requirements, extract_resume_profile
+from backend.schemas import AnalysisResponse
+from backend.scoring import analyze
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title="Resume-Job Matching API", version="0.1.0")
 
 def tokenize_list(text: str) -> list[str]:
@@ -123,3 +128,24 @@ async def extract_text_preview(resume: UploadFile = File(...)):
 @app.post("/lemmas")
 def lemmas(request: TextRequest):
     return {"words": sorted(tokenize(request.text))}
+
+@app.post("/analyze", response_model=AnalysisResponse)
+async def analyze_resume(
+    resume: UploadFile = File(...),
+    job_description: str = Form(..., min_length=20),
+):
+    data = await resume.read()
+    file_type = validate_file(data)
+    resume_text = extract_text(data, file_type)
+
+    try:
+        profile = extract_resume_profile(resume_text)
+        job = extract_job_requirements(job_description)
+    except LLMError as error:
+        logger.error("LLM extraction failed: %s", error)
+        raise HTTPException(
+            status_code=502,
+            detail="The AI analysis service is not available right now. Please try again in a minute.",
+        )
+
+    return analyze(profile, job)

@@ -5,8 +5,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from groq import APIError, Groq
 from pydantic import BaseModel, ValidationError
-
 from backend.schemas import JobRequirements, ResumeProfile
+
 
 load_dotenv()
 
@@ -40,6 +40,7 @@ def ask_llm(prompt: str) -> str:
 RESUME_PROMPT = """You extract facts from a resume.
 Return ONLY a JSON object with exactly these keys:
 - "skills": list of skills the person ACTUALLY has, in lowercase.
+  Include technical skills, tools AND spoken languages (e.g. "english", "german").
   Do NOT include skills they say they lack, e.g. "no experience with X".
 - "years_experience": total years of professional experience as a number, or null if not stated.
 - "seniority": one of "student", "junior", "mid", "senior", "unknown".
@@ -57,6 +58,14 @@ Return ONLY a JSON object with exactly these keys:
 class LLMError(Exception):
     pass
 
+def strict_schema(schema: type[BaseModel]) -> dict:
+    json_schema = schema.model_json_schema()
+    for field in json_schema["properties"].values():
+        field.pop("default", None)
+        field.pop("title", None)
+    json_schema["required"] = list(json_schema["properties"])
+    json_schema["additionalProperties"] = False
+    return json_schema
 
 def extract_structured(system_prompt: str, text: str, schema: type[BaseModel]) -> BaseModel:
     key = cache_key(system_prompt, text)
@@ -73,7 +82,14 @@ def extract_structured(system_prompt: str, text: str, schema: type[BaseModel]) -
                     {"role": "user", "content": text},
                 ],
                 temperature=0,
-                response_format={"type": "json_object"},
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": schema.__name__,
+                        "strict": True,
+                        "schema": strict_schema(schema),
+                    },
+                },
             )
             result = schema.model_validate_json(response.choices[0].message.content)
             CACHE[key] = result.model_dump()
