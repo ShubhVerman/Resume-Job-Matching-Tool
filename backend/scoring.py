@@ -64,9 +64,13 @@ def build_feedback(missing_required: list[str], missing_nice: list[str],
             feedback.append(f"You may be overqualified: the role is {job.seniority}-level, "
                             f"your profile looks {profile.seniority}-level.")
 
-    if years_penalty(profile.years_experience, job.min_years_experience) > 0:
-        feedback.append(f"The job asks for at least {job.min_years_experience:g} years of experience; "
-                        f"your resume shows {profile.years_experience:g}.")
+    if job.min_years_experience:
+        if profile.years_experience is None:
+            feedback.append(f"The job asks for at least {job.min_years_experience:g} years of experience; "
+                            f"your resume doesn't show professional experience yet.")
+        elif years_penalty(profile.years_experience, job.min_years_experience) > 0:
+            feedback.append(f"The job asks for at least {job.min_years_experience:g} years of experience; "
+                            f"your resume shows {profile.years_experience:g}.")
 
     return feedback
 
